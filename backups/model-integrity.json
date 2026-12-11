@@ -1,0 +1,6 @@
+{
+  "dist/model.js": "c9921e96c78606b61d0374211e40c4b609a38514f11ecd55b7c291cfd12e522c",
+  "dist/software-renderer.js": "d421ef03d2194873ccfc032c27f7261b9b0cf2b9aaf0f3d39714fdf5c2baeba9",
+  "dist/vendor/three.module.min.js": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7",
+  "dist/vendor/OrbitControls.js": "e9c4f26866d39a36c8c9e8215e7d2a90a8a0b50ea6d44a005906e3d1fc726b8f"
+}

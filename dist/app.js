@@ -2,6 +2,7 @@ import * as T from './vendor/three.module.min.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {makeHouse,rooms,floorHeight,roomAt} from './model.js?v=2';
 import {SoftwareRenderer} from './software-renderer.js?v=2';
+import {EYE_HEIGHT, WALK_LENSES, WalkCameraLens} from './walk-camera.js?v=3';
 
 const $=id=>document.getElementById(id),canvas=$('scene');
 const coarse=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||innerWidth<=900;
@@ -17,6 +18,11 @@ const scene=new T.Scene();scene.background=new T.Color('#cbd9d1');scene.fog=new 
 // world so the main facade matches its drawing rather than appearing mirrored.
 scene.scale.x=-1;
 const camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,.04,180);
+let cameraStorage;try{cameraStorage=window.localStorage;}catch{}
+const walkLens=new WalkCameraLens(camera,cameraStorage,matchMedia('(prefers-reduced-motion:reduce)').matches?0:.32);
+function syncCameraButtons(){document.querySelectorAll('[data-lens]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lens===walkLens.preset)));$('cameraReadout').textContent=WALK_LENSES[walkLens.preset].fov+'°';}
+document.querySelectorAll('[data-lens]').forEach(b=>b.onclick=()=>{walkLens.select(b.dataset.lens);syncCameraButtons();});
+syncCameraButtons();
 const hemi=new T.HemisphereLight(0xe8f1e7,0xb6b8a2,2.4);scene.add(hemi);
 const sun=new T.DirectionalLight(0xfff1d8,3.2);sun.position.set(-12,24,-15);sun.castShadow=true;sun.shadow.mapSize.set(coarse?1024:2048,coarse?1024:2048);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;sun.shadow.camera.near=1;sun.shadow.camera.far=70;sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;sun.target.position.set(6,0,6);scene.add(sun,sun.target);
 const ambient=new T.AmbientLight(0xffffff,.3);scene.add(ambient);
@@ -34,7 +40,7 @@ for(let i=0;i<8;i++){const sh=mesh(new T.IcosahedronGeometry(.35,1),shrubsMat,15
 
 const orbit=new OrbitControls(camera,canvas);orbit.enableDamping=true;orbit.dampingFactor=.075;orbit.maxPolarAngle=Math.PI/2-.06;orbit.minDistance=10;orbit.maxDistance=65;orbit.enablePan=true;orbit.target.set(6.8,1.6,6.8);
 let mode='orbit',roofHidden=false,showDims=false,introVisible=true,currentRoom=null,renderCount=0;
-const player=new T.Vector3(9.28,1.65,-2.6);let yaw=Math.PI,pitch=0;const keys=new Set();let dragging=null,joy={x:0,y:0,pointer:null};let toastTimer;const clock=new T.Clock();
+const player=new T.Vector3(9.28,floorHeight(9.28,-2.6)+EYE_HEIGHT,-2.6);let yaw=Math.PI,pitch=0;const keys=new Set();let dragging=null,joy={x:0,y:0,pointer:null};let toastTimer;const clock=new T.Clock();
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3100);}
 function offsets(){camera.clearViewOffset();if(mode==='orbit'&&introVisible){if(innerWidth>700)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*.12,0,innerWidth,innerHeight);else camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*.11,innerWidth,innerHeight);}}
 function orbitHome(){const dist=innerWidth<600?Math.max(33,25/(innerWidth/innerHeight)):33;const v=new T.Vector3(.58,.42,-.7).normalize().multiplyScalar(dist);orbit.target.set(-6.8,1.7,6.8);camera.position.copy(orbit.target).add(v);camera.lookAt(orbit.target);orbit.update();}
@@ -43,20 +49,20 @@ function hideIntro(){introVisible=false;$('intro').classList.add('out');offsets(
 function setMode(m,{keep=false}={}){
  if(!['walk','orbit','plan'].includes(m))return;
  if(document.pointerLockElement)document.exitPointerLock();keys.clear();joy.x=joy.y=0;$('stick').style.transform='';
- mode=m;syncControllerUI();document.body.classList.toggle('walking',m==='walk');document.body.classList.toggle('plan-mode',m==='plan');document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+ mode=m;if(m==='walk')walkLens.enter();else walkLens.exit();syncControllerUI();document.body.classList.toggle('walking',m==='walk');document.body.classList.toggle('plan-mode',m==='plan');document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
  orbit.enabled=m!=='walk';orbit.enableRotate=m==='orbit';orbit.enablePan=m!=='walk';orbit.maxPolarAngle=m==='plan'?Math.PI:Math.PI/2-.06;
  $('crosshair').hidden=m!=='walk';$('roomStatus').hidden=m==='orbit';$('minimap').hidden=m!=='walk';
- if(m==='walk'){hideIntro();if(!keep){player.set(9.28,1.05,-2.5);yaw=Math.PI;pitch=0;}camera.position.set(-player.x,player.y,player.z);setLook();$('viewHint').textContent=coarse?'Левый джойстик — идти · справа — осмотреться':'WASD / стрелки — идти · зажми мышь — осмотреться';$('modeCaption').textContent='ПРОГУЛКА';updateRoom(true);}
+ if(m==='walk'){hideIntro();if(!keep){player.set(9.28,floorHeight(9.28,-2.5)+EYE_HEIGHT,-2.5);yaw=Math.PI;pitch=0;}camera.position.set(-player.x,player.y,player.z);setLook();$('viewHint').textContent=coarse?'Левый джойстик — идти · справа — осмотреться':'WASD / стрелки — идти · зажми мышь — осмотреться';$('modeCaption').textContent='ПРОГУЛКА';updateRoom(true);}
  if(m==='plan'){hideIntro();camera.position.set(-6.8,30,6.799);orbit.target.set(-6.8,0,6.8);camera.lookAt(orbit.target);orbit.minDistance=17;orbit.maxDistance=50;orbit.update();$('viewHint').textContent=coarse?'Разведи пальцы для масштаба · «Комнаты» — перейти внутрь':'Колёсико — масштаб · «Комнаты» — перейти внутрь';$('modeCaption').textContent='ВИД СВЕРХУ';$('roomName').textContent='Весь дом';$('roomHint').textContent='Перегородки и мебель в объёме';}
  if(m==='orbit'){orbit.minDistance=10;orbit.maxDistance=65;orbitHome();$('viewHint').textContent=coarse?'Потяни, чтобы повернуть · щипок — масштаб':'Потяни, чтобы повернуть · колёсико — масштаб';}
  offsets();updateVisibility();history.replaceState(null,'',`#view=${m}`);
 }
 function setLook(){camera.rotation.order='YXZ';camera.rotation.y=-yaw;camera.rotation.x=pitch;camera.rotation.z=0;}
-function teleport(id){const r=rooms.find(r=>r.id===id);if(!r)return;player.set(r.point[0],floorHeight(...r.point)+1.65,r.point[1]);yaw=r.yaw;pitch=0;setMode('walk',{keep:true});$('roomDrawer').hidden=true;document.body.classList.remove('rooms-open');history.replaceState(null,'',`#room=${encodeURIComponent(id)}`);updateRoom(true);toast(r.name);}
+function teleport(id){const r=rooms.find(r=>r.id===id);if(!r)return;player.set(r.point[0],floorHeight(...r.point)+EYE_HEIGHT,r.point[1]);yaw=r.yaw;pitch=0;setMode('walk',{keep:true});$('roomDrawer').hidden=true;document.body.classList.remove('rooms-open');history.replaceState(null,'',`#room=${encodeURIComponent(id)}`);updateRoom(true);toast(r.name);}
 function updateRoom(force=false){const r=roomAt(player.x,player.z);const id=r?.id||'outside';if(id===currentRoom&&!force)return;currentRoom=id;$('roomName').textContent=r?.name||'Вокруг дома';$('roomHint').textContent=r?.sub||'Главный вход — со стороны ступеней';document.querySelectorAll('.room-item').forEach(b=>b.classList.toggle('current',b.dataset.room===id));}
 function canStand(x,z){const r=.18;if(x< -22||x>36||z< -22||z>36)return false;for(const b of house.obstacles){if(x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r)return false;}return true;}
 function step(dx,dz){const parts=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.08));for(let i=0;i<parts;i++){if(canStand(player.x+dx/parts,player.z))player.x+=dx/parts;if(canStand(player.x,player.z+dz/parts))player.z+=dz/parts;}}
-function movePlayer(dt){let forward=0,side=0;if(keys.has('KeyW')||keys.has('ArrowUp'))forward+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))forward-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))side+=1;if(keys.has('KeyA')||keys.has('ArrowLeft'))side-=1;forward-=joy.y;side+=joy.x;const len=Math.hypot(forward,side);if(len>1){forward/=len;side/=len;}const speed=(keys.has('ShiftLeft')?3.6:2.2)*dt;step((-Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed,(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed);const targetY=floorHeight(player.x,player.z)+1.65;player.y+=(targetY-player.y)*Math.min(1,dt*12);camera.position.set(-player.x,player.y,player.z);setLook();updateRoom();}
+function movePlayer(dt){let forward=0,side=0;if(keys.has('KeyW')||keys.has('ArrowUp'))forward+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))forward-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))side+=1;if(keys.has('KeyA')||keys.has('ArrowLeft'))side-=1;forward-=joy.y;side+=joy.x;const len=Math.hypot(forward,side);if(len>1){forward/=len;side/=len;}const speed=(keys.has('ShiftLeft')?3.6:2.2)*dt;step((-Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed,(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed);player.y=floorHeight(player.x,player.z)+EYE_HEIGHT;camera.position.set(-player.x,player.y,player.z);setLook();updateRoom();}
 
 // Minimap shares exactly the same geometry and openings as the 3D walls.
 const map=$('mapCanvas'),mc=map.getContext('2d'),pad=27,extent=14.7,k=(420-2*pad)/extent;
@@ -94,7 +100,7 @@ $('shareBtn').onclick=async()=>{const u=new URL(location.href);u.hash=mode==='wa
  try{await navigator.clipboard.writeText(u.href);toast('Ссылка скопирована. Отправь её другу.');}catch{window.prompt('Скопируй ссылку и отправь другу:',u.href);}};
 function openHash(){const p=new URLSearchParams(location.hash.slice(1));if(p.has('room')&&rooms.some(r=>r.id===p.get('room')))teleport(p.get('room'));else setMode(['walk','plan'].includes(p.get('view'))?p.get('view'):'orbit');}
 window.addEventListener('hashchange',openHash);
-function resize(){syncControllerUI();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);offsets();if(mode==='orbit'&&introVisible)orbitHome();}window.addEventListener('resize',resize);
+function resize(){syncControllerUI();camera.aspect=innerWidth/innerHeight;walkLens.resize();renderer.setSize(innerWidth,innerHeight);offsets();if(mode==='orbit'&&introVisible)orbitHome();}window.addEventListener('resize',resize);
 orbitHome();openHash();drawMap();if(software){const note=document.createElement('p');note.className='muted';note.textContent='Сейчас включён совместимый режим 3D без WebGL: без текстур и теней. Прогулка и планировка доступны.';$('infoDialog').insertBefore(note,$('infoDialog').querySelector('.modal-done'));}
-let ready=false;function loop(){requestAnimationFrame(loop);const dt=Math.min(software?.15:.04,clock.getDelta());if(mode==='walk'&&!document.querySelector('dialog[open]'))movePlayer(dt);else if(mode!=='walk')orbit.update();house.updateDoors(player,dt,mode==='walk');renderer.render(scene,camera);renderCount++;if(renderCount%5===0&&mode==='walk')drawMap();if(!ready){ready=true;$('loading').classList.add('gone');setTimeout(()=>$('loading').remove(),600);}}
+let ready=false;function loop(){requestAnimationFrame(loop);const dt=Math.min(software?.15:.04,clock.getDelta());if(mode==='walk'&&!document.querySelector('dialog[open]'))movePlayer(dt);else if(mode!=='walk')orbit.update();house.updateDoors(player,dt,mode==='walk');walkLens.tick(dt);renderer.render(scene,camera);renderCount++;if(renderCount%5===0&&mode==='walk')drawMap();if(!ready){ready=true;$('loading').classList.add('gone');setTimeout(()=>$('loading').remove(),600);}}
 loop();

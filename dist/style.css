@@ -22,3 +22,7 @@ body:not(.touch-ui) .joystick,body:not(.touch-ui) .look-hint{display:none!import
 @media(max-width:600px){.touch-ui .minimap{right:14px;bottom:calc(124px + env(safe-area-inset-bottom,0px))}}
 
 .touch-ui .view-hint{display:none}
+
+.camera-lenses{display:none;position:fixed;top:111px;left:50%;transform:translateX(-50%);align-items:center;gap:4px;padding:5px 8px;border-radius:28px;background:#f8fbf2ed;backdrop-filter:blur(14px);box-shadow:0 3px 20px #163a2822;z-index:11;color:#294233}.walking .camera-lenses{display:flex}.camera-lenses button{min-width:49px;min-height:38px;border-radius:22px;background:transparent;color:#4b6552;font-size:15px;font-weight:600}.camera-lenses button[aria-pressed="true"]{background:#2b4433;color:#e5f2d6}.camera-lenses button:hover{box-shadow:inset 0 0 0 1px #91a783}.lens-caption{font-size:10px;letter-spacing:1px;margin:0 6px}.camera-lenses>span:last-child{font-size:12px;min-width:30px;text-align:center;color:#738771}.rooms-open .camera-lenses{visibility:hidden}
+@media(max-width:600px){.camera-lenses{top:181px;left:17px;transform:none;padding:4px 6px}.lens-caption{display:none}.camera-lenses button{min-width:46px;min-height:36px;font-size:14px}.camera-lenses>span:last-child{font-size:12px}}
+@media(max-height:500px){.camera-lenses{top:153px;left:17px;transform:none}.lens-caption{display:none}.camera-lenses button{min-height:32px;min-width:44px}}
