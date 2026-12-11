@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#162521"><meta name="description" content="Прогулка по дому Jokster: 3D-модель, комнаты и планировка. Открой на телефоне или компьютере."><title>JOKSTER — Дом 13.6</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23162521'/%3E%3Cpath d='M13 31L32 14l19 17v21H13Z' fill='none' stroke='%23c9e6ac' stroke-width='4'/%3E%3C/svg%3E"><link rel="stylesheet" href="./style.css?v=2"></head>
+<body>
+<main id="viewport" aria-label="Интерактивная 3D-модель дома"><canvas id="scene" aria-label="3D-прогулка"></canvas></main>
+<div id="loading"><div class="loader-mark">J<span>•</span></div><p>Открываем твой дом</p><div class="loader-line"></div></div>
+<header class="topbar">
+ <a class="brand" href="#" aria-label="Дом Jokster, начальный вид"><span class="brand-symbol">J<span>•</span></span><span class="brand-word">JOKSTER<small>ТВОЙ ДОМ В 3D</small></span></a>
+ <div class="project-name"><span class="project-line"></span><span>Дом 13.6<small>13,6 × 13,6 м · один этаж</small></span></div>
+ <div class="header-actions"><button class="icon-btn" id="infoBtn" title="О модели" aria-label="О модели"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg></button><button id="shareBtn" class="share-btn" aria-label="Поделиться ссылкой"><svg viewBox="0 0 24 24"><path d="M12 16V3m-4 4 4-4 4 4M5 11v9h14v-9"/></svg><span>Поделиться</span></button></div>
+</header>
+<aside class="scene-intro" id="intro"><span class="eyebrow">ТВОЙ ПРОЕКТ · ЖИВАЯ МОДЕЛЬ</span><h1>Почувствуй<br>пространство.</h1><p>Обойди дом. Открой дверь.<br>Загляни в каждую комнату.</p><button class="primary-btn" id="enterBtn"><svg viewBox="0 0 24 24"><path d="M9 21V3l10 3v15H9Zm0-17H5v17m8-9v2"/></svg>Войти в дом</button><button class="text-btn" id="introPlan">Сначала посмотреть план</button></aside>
+<div id="roomStatus" class="room-status" hidden><span class="eyebrow" id="modeCaption">ПРОГУЛКА</span><strong id="roomName">Перед домом</strong><span id="roomHint">Осмотрись, здесь можно ходить</span></div>
+<div class="right-tools">
+ <button class="tool-btn" id="controlsBtn" title="Включить джойстик" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="4"/><path d="M8 11v5m-2.5-2.5h5m5-1h.1m2 3h.1M12 7V3"/></svg><span>Джойстик</span></button>
+ <button class="tool-btn" id="roomsBtn" title="Комнаты" aria-label="Комнаты"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 11h18M11 3v18"/></svg><span>Комнаты</span></button>
+ <button class="tool-btn" id="roofBtn" title="Показать или скрыть кровлю" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m2 12 10-9 10 9M5 10v11h14V10M9 21v-7h6v7"/></svg><span>Без крыши</span></button>
+ <button class="tool-btn" id="dimsBtn" title="Показать размеры" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m3 16 13-13 5 5L8 21Zm7-7 3 3m0-6 3 3m-9 3 3 3"/></svg><span>Размеры</span></button>
+ <button class="tool-btn" id="resetBtn" title="Начальный вид" aria-label="Начальный вид"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></svg><span>Вернуться</span></button>
+</div>
+<nav class="mode-switch" aria-label="Режим просмотра">
+ <button data-mode="orbit" class="active"><svg viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8Zm-9 5 9 5 9-5m-9 5v8"/></svg><span>Обзор</span></button>
+ <button data-mode="walk"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m10 22 2-7-3-3 2-5 4 2 3 3m-6 3 5 7M7 8l-2 5"/></svg><span>Прогулка</span></button>
+ <button data-mode="plan"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg><span>План</span></button>
+</nav>
+<div class="view-hint" id="viewHint">Потяни, чтобы повернуть · колёсико — масштаб</div>
+<div class="model-note">Модель по чертежам <button id="noteBtn" aria-label="Допущения модели">i</button></div>
+<button id="helpBtn" class="help-btn" aria-label="Как управлять">?</button>
+<section class="minimap" id="minimap" hidden><div class="mini-head"><span>ТЫ ЗДЕСЬ</span><button id="mapExpand" aria-label="Открыть план">План</button></div><canvas id="mapCanvas" width="420" height="420" aria-label="Мини-карта дома. Нажми на комнату для перехода."></canvas></section>
+<div id="joystick" class="joystick" aria-label="Джойстик движения"><div id="stick"></div><span>ИДТИ</span></div>
+<div id="lookHint" class="look-hint">Проведи пальцем, чтобы осмотреться</div>
+<div id="crosshair" class="crosshair" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<section class="room-drawer" id="roomDrawer" aria-label="Выбрать комнату" hidden><div class="drawer-head"><div><span class="eyebrow">ИССЛЕДУЙ ДОМ</span><h2>Куда заглянем?</h2></div><button class="close-btn" id="closeRooms" aria-label="Закрыть список комнат">×</button></div><div class="room-list" id="roomList"></div><div class="drawer-footer">Выбери комнату — окажешься внутри.<br>Дальше можно идти самостоятельно.</div></section>
+<dialog id="infoDialog"><button class="close-btn modal-close" aria-label="Закрыть">×</button><span class="eyebrow">JOKSTER · ДОМ 13.6</span><h2>Из чертежей —<br>в пространство.</h2><p>Предварительная объёмная модель по твоим фотографиям плана, фасадов и разрезов.</p><div class="facts"><div><strong>13,6 × 13,6 м</strong><span>Принятый габарит в осях</span></div><div><strong>+7,160 м</strong><span>Отметка конька из проекта</span></div><div><strong>6 м</strong><span>Оси 1–2 по исправлению</span></div></div><p>Планировка адаптирована к рукописным габаритам. Привязки стен и проёмов восстановлены с фотографии приблизительно. Размеры окон и дверей взяты из спецификации, где они помещаются в изменённый план.</p><p>Площади исходной экспликации не относятся к изменённому габариту. Уклон кровли и длина конька требуют уточнения. Мебель и отделка — условные, для ощущения масштаба.</p><p class="muted">Это прогулка для обсуждения проекта; строительные размеры нужно сверять с рабочими чертежами. Открывающиеся двери служат для навигации.</p><button class="primary-btn modal-done">Понятно, смотрим дом</button></dialog>
+<dialog id="helpDialog"><button class="close-btn modal-close" aria-label="Закрыть">×</button><span class="eyebrow">ОСВОЙСЯ ЗА МИНУТУ</span><h2>Добро пожаловать<br>домой.</h2><div class="help-rows"><div><span class="help-icon">W A S D</span><p><strong>На компьютере</strong><br>Клавиши WASD / ЦФЫВ или стрелки — идти.<br>Зажми мышь и двигай — осмотреться.<br>Двойной щелчок — свободный обзор мышью, Esc — отпустить.</p></div><div><span class="help-icon">✥</span><p><strong>На телефоне</strong><br>Левый джойстик — идти.<br>Проведи по правой части экрана — осмотреться.</p></div><div><span class="help-icon">⌂</span><p><strong>Двери открываются рядом с тобой</strong><br>В «Комнатах» можно сразу перейти в нужное место. На мини-карте тоже можно выбирать комнаты.</p></div></div><button class="primary-btn modal-done">Пойдём</button></dialog>
+<script type="module" src="./app.js?v=2"></script>
+</body></html>
